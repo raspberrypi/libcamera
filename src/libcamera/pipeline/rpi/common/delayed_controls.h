@@ -62,22 +62,24 @@ private:
 	class RingBuffer : public std::array<T, listSize>
 	{
 	public:
-		T &operator[](unsigned int index)
+		T &operator[](uint64_t index)
 		{
 			return std::array<T, listSize>::operator[](index % listSize);
 		}
 
-		const T &operator[](unsigned int index) const
+		const T &operator[](uint64_t index) const
 		{
 			return std::array<T, listSize>::operator[](index % listSize);
 		}
 	};
 
+	uint64_t extendSequence(uint32_t sequence) const;
+
 	V4L2Device *device_;
 	std::unordered_map<const ControlId *, ControlParams> controlParams_;
 	unsigned int maxDelay_;
 
-	uint32_t writeCount_;
+	uint64_t writeCount_;
 	std::unordered_map<const ControlId *, RingBuffer<Info>> values_;
 	RingBuffer<unsigned int> cookies_;
 };

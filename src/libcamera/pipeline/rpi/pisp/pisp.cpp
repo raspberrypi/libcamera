@@ -2355,7 +2355,8 @@ void PiSPCameraData::tryRunPipeline()
 	params.buffers.stats = RPi::MaskStats | statsId;
 	params.buffers.embedded = 0;
 	params.ipaContext = requestContext(requestQueue_.front());
-	params.delayContext = job.delayContext;
+	/* The IPA numbers its contexts from zero. */
+	params.delayContext = job.delayContext ? job.delayContext - 1 : 0;
 	params.sensorControls = std::move(job.sensorControls);
 	/* params.requestControls is set by handleControlLists. */
 

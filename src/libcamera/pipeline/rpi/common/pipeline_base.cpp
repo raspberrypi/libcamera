@@ -702,7 +702,8 @@ int PipelineHandlerBase::start(Camera *camera, const ControlList *controls)
 
 	/*
 	 * Reset the delayed controls with the gain and exposure values set by
-	 * the IPA.
+	 * the IPA. A delay context of zero means that no request's controls
+	 * have been applied yet (see setDelayedControls()).
 	 */
 	data->delayedCtrls_->reset(0);
 	data->lastRequestContext_ = 0;
@@ -1284,7 +1285,11 @@ void CameraData::metadataReady(const ControlList &metadata)
 
 void CameraData::setDelayedControls(const ControlList &controls, uint64_t delayContext)
 {
-	if (!delayedCtrls_->push(controls, delayContext))
+	/*
+	 * Within the pipeline handler, delay contexts are numbered from one, so
+	 * that zero can mean that no request's controls have been applied yet.
+	 */
+	if (!delayedCtrls_->push(controls, delayContext + 1))
 		LOG(RPI, Error) << "V4L2 DelayedControl set failed";
 }
 
@@ -1581,14 +1586,16 @@ uint64_t CameraData::requestContext(const Request *request)
 void CameraData::handleControlLists(uint64_t delayContext, ControlList &paramControls)
 {
 	/*
-	 * The delayContext is the request context after it's gone through the various
-	 * pipeline delays. Its bottom 32 bits are the sequence number of the request
-	 * whose ControlList has just been applied, so that's what we report as
-	 * the "ControlListSequence" in the metadata.
+	 * The delayContext is the request context (plus one) after it's gone through
+	 * the various pipeline delays. Zero means that no request's ControlList has
+	 * been applied yet, in which case we don't report a "ControlListSequence".
+	 * Otherwise, the bottom 32 bits of delayContext - 1 are the sequence number
+	 * of the request whose ControlList has just been applied.
 	 */
 	Request *request = requestQueue_.front();
-	request->_d()->metadata().set(controls::rpi::ControlListSequence,
-				      static_cast<uint32_t>(delayContext));
+	if (delayContext)
+		request->_d()->metadata().set(controls::rpi::ControlListSequence,
+					      static_cast<uint32_t>(delayContext - 1));
 
 	/*
 	 * Controls that take effect immediately (typically ISP controls) have to be
@@ -1601,7 +1608,8 @@ void CameraData::handleControlLists(uint64_t delayContext, ControlList &paramCon
 	 * disturbing the controls that were submitted with the request.
 	 */
 	ASSERT(paramControls.empty());
-	immediateControls_.push({ requestContext(request), {} });
+	/* Remember: delay context is the request context + 1. */
+	immediateControls_.push({ requestContext(request) + 1, {} });
 	for (const auto &ctrl : request->controls()) {
 		if (isControlDelayed(ctrl.first))
 			paramControls.set(ctrl.first, ctrl.second);

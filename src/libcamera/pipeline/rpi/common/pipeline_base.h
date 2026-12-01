@@ -49,7 +49,8 @@ class CameraData : public Camera::Private
 public:
 	CameraData(PipelineHandler *pipe)
 		: Camera::Private(pipe), state_(State::Stopped),
-		  startupFrameCount_(0), invalidFrameCount_(0), buffersAllocated_(false)
+		  startupFrameCount_(0), invalidFrameCount_(0), buffersAllocated_(false),
+		  lastRequestContext_(0)
 	{
 	}
 
@@ -77,7 +78,7 @@ public:
 	virtual int platformConfigureIpa(ipa::RPi::ConfigParams &params) = 0;
 
 	void metadataReady(const ControlList &metadata);
-	void setDelayedControls(const ControlList &controls, uint32_t delayContext);
+	void setDelayedControls(const ControlList &controls, uint64_t delayContext);
 	void setLensControls(const ControlList &controls);
 	void setSensorControls(ControlList &controls);
 
@@ -187,11 +188,15 @@ public:
 	};
 	std::queue<ImmediateControlsEntry> immediateControls_;
 
+	/* Most recent value returned by requestContext(). */
+	uint64_t lastRequestContext_;
+
 protected:
 	void fillRequestMetadata(const ControlList &bufferControls,
 				 Request *request);
 
-	void handleControlLists(uint32_t delayContext,
+	uint64_t requestContext(const Request *request);
+	void handleControlLists(uint64_t delayContext,
 				ControlList &paramControls);
 
 	virtual void tryRunPipeline() = 0;

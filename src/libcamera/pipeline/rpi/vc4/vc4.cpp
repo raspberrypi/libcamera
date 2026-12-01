@@ -993,7 +993,8 @@ void Vc4CameraData::tryRunPipeline()
 	params.buffers.bayer = RPi::MaskBayerData | bayer;
 	params.sensorControls = std::move(bayerFrame.controls);
 	params.ipaContext = requestContext(request);
-	params.delayContext = bayerFrame.delayContext;
+	/* The IPA numbers its contexts from zero. */
+	params.delayContext = bayerFrame.delayContext ? bayerFrame.delayContext - 1 : 0;
 	params.buffers.embedded = 0;
 	/* params.requestControls is set by handleControlLists. */
 

@@ -193,6 +193,11 @@ controls:
         so the number here will refer to a request submitted a number of
         frames earlier.
 
+        When the camera is started, the first few requests will complete
+        without any controls from earlier requests having been applied yet.
+        For these few frames, the ControlListSequence metadata item will
+        be absent.
+
   - CnnOutputTensor:
       type: float
       size: [n]

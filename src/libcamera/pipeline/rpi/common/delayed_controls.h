@@ -33,10 +33,10 @@ public:
 	DelayedControls(V4L2Device *device,
 			const std::unordered_map<uint32_t, ControlParams> &controlParams);
 
-	void reset(unsigned int cookie);
+	void reset(uint64_t cookie);
 
-	bool push(const ControlList &controls, unsigned int cookie);
-	std::pair<ControlList, unsigned int> get(uint32_t sequence);
+	bool push(const ControlList &controls, uint64_t cookie);
+	std::pair<ControlList, uint64_t> get(uint32_t sequence);
 
 	void applyControls(uint32_t sequence);
 
@@ -81,7 +81,7 @@ private:
 
 	uint64_t writeCount_;
 	std::unordered_map<const ControlId *, RingBuffer<Info>> values_;
-	RingBuffer<unsigned int> cookies_;
+	RingBuffer<uint64_t> cookies_;
 };
 
 } /* namespace RPi */

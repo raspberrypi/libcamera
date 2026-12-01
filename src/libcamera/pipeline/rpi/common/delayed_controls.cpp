@@ -118,7 +118,7 @@ DelayedControls::DelayedControls(V4L2Device *device,
  * Resets the state machine to a starting position based on control values
  * retrieved from the device.
  */
-void DelayedControls::reset(unsigned int cookie)
+void DelayedControls::reset(uint64_t cookie)
 {
 	writeCount_ = 0;
 	cookies_[0] = cookie;
@@ -152,7 +152,7 @@ void DelayedControls::reset(unsigned int cookie)
  *
  * \returns true if \a controls are accepted, or false otherwise
  */
-bool DelayedControls::push(const ControlList &controls, const unsigned int cookie)
+bool DelayedControls::push(const ControlList &controls, const uint64_t cookie)
 {
 	/* Copy state from previous frame. */
 	if (writeCount_ > 0) {
@@ -229,7 +229,7 @@ uint64_t DelayedControls::extendSequence(uint32_t sequence) const
  *
  * \return The controls at \a sequence number
  */
-std::pair<ControlList, unsigned int> DelayedControls::get(uint32_t sequence)
+std::pair<ControlList, uint64_t> DelayedControls::get(uint32_t sequence)
 {
 	uint64_t fullSequence = extendSequence(sequence);
 	uint64_t index = fullSequence > maxDelay_ ? fullSequence - maxDelay_ : 0;

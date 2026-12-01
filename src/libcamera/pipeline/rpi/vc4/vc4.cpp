@@ -138,7 +138,7 @@ private:
 	struct BayerFrame {
 		FrameBuffer *buffer;
 		ControlList controls;
-		unsigned int delayContext;
+		uint64_t delayContext;
 	};
 
 	void tryRunPipeline() override;
@@ -884,7 +884,7 @@ void Vc4CameraData::ispOutputDequeue(FrameBuffer *buffer)
 	if (stream == &isp_[Isp::Stats]) {
 		ipa::RPi::ProcessParams params;
 		params.buffers.stats = index | RPi::MaskStats;
-		params.ipaContext = requestQueue_.front()->sequence();
+		params.ipaContext = requestContext(requestQueue_.front());
 		ipa_->processStats(params);
 	} else {
 		/* Any other ISP output can be handed back to the application now. */
@@ -992,7 +992,7 @@ void Vc4CameraData::tryRunPipeline()
 	ipa::RPi::PrepareParams params;
 	params.buffers.bayer = RPi::MaskBayerData | bayer;
 	params.sensorControls = std::move(bayerFrame.controls);
-	params.ipaContext = request->sequence();
+	params.ipaContext = requestContext(request);
 	params.delayContext = bayerFrame.delayContext;
 	params.buffers.embedded = 0;
 	/* params.requestControls is set by handleControlLists. */

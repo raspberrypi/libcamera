@@ -828,7 +828,7 @@ private:
 
 	struct CfeJob {
 		ControlList sensorControls;
-		unsigned int delayContext;
+		uint64_t delayContext;
 		std::unordered_map<const RPi::Stream *, FrameBuffer *> buffers;
 	};
 
@@ -2354,7 +2354,7 @@ void PiSPCameraData::tryRunPipeline()
 	params.buffers.bayer = RPi::MaskBayerData | bayerId;
 	params.buffers.stats = RPi::MaskStats | statsId;
 	params.buffers.embedded = 0;
-	params.ipaContext = requestQueue_.front()->sequence();
+	params.ipaContext = requestContext(requestQueue_.front());
 	params.delayContext = job.delayContext;
 	params.sensorControls = std::move(job.sensorControls);
 	/* params.requestControls is set by handleControlLists. */

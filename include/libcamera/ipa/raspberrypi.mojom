@@ -61,13 +61,13 @@ struct PrepareParams {
 	BufferIds buffers;
 	libcamera.ControlList sensorControls;
 	libcamera.ControlList requestControls;
-	uint32 ipaContext;
-	uint32 delayContext;
+	uint64 ipaContext;
+	uint64 delayContext;
 };
 
 struct ProcessParams {
 	BufferIds buffers;
-	uint32 ipaContext;
+	uint64 ipaContext;
 };
 
 interface IPARPiInterface {
@@ -273,7 +273,7 @@ interface IPARPiEventInterface {
 	 * the IPA requires sensor specific controls (e.g. exposure time, gain,
 	 * blanking) to be applied.
 	 */
-	setDelayedControls(libcamera.ControlList controls, uint32 delayContext);
+	setDelayedControls(libcamera.ControlList controls, uint64 delayContext);
 
 	/**
 	 * \fn setLensControls()

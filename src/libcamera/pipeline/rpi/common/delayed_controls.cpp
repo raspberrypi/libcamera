@@ -198,6 +198,23 @@ bool DelayedControls::push(const ControlList &controls, const unsigned int cooki
 }
 
 /**
+ * \brief Extend a 32-bit frame sequence number to 64 bits
+ * \param[in] sequence The 32-bit sequence number
+ *
+ * Frame sequence numbers are only 32 bits and will eventually wrap. Extend
+ * \a sequence to the 64-bit value closest to writeCount_ (which never wraps),
+ * thereby giving us a continuous 64-bit version.
+ *
+ * \return The 64-bit sequence number
+ */
+uint64_t DelayedControls::extendSequence(uint32_t sequence) const
+{
+	int32_t diff = sequence - static_cast<uint32_t>(writeCount_);
+
+	return std::max<int64_t>(0, static_cast<int64_t>(writeCount_) + diff);
+}
+
+/**
  * \brief Read back controls in effect at a sequence number
  * \param[in] sequence The sequence number to get controls for
  *
@@ -214,7 +231,8 @@ bool DelayedControls::push(const ControlList &controls, const unsigned int cooki
  */
 std::pair<ControlList, unsigned int> DelayedControls::get(uint32_t sequence)
 {
-	unsigned int index = std::max<int>(0, sequence - maxDelay_);
+	uint64_t fullSequence = extendSequence(sequence);
+	uint64_t index = fullSequence > maxDelay_ ? fullSequence - maxDelay_ : 0;
 
 	ControlList out(device_->controls());
 	for (const auto &ctrl : values_) {
@@ -249,6 +267,8 @@ void DelayedControls::applyControls(uint32_t sequence)
 {
 	LOG(RPiDelayedControls, Debug) << "frame " << sequence << " started";
 
+	uint64_t fullSequence = extendSequence(sequence);
+
 	/*
 	 * Create control list peeking ahead in the value queue to ensure
 	 * values are set in time to satisfy the sensor delay.
@@ -257,7 +277,7 @@ void DelayedControls::applyControls(uint32_t sequence)
 	for (auto &ctrl : values_) {
 		const ControlId *id = ctrl.first;
 		unsigned int delayDiff = maxDelay_ - controlParams_[id].delay;
-		unsigned int index = std::max<int>(0, writeCount_ - delayDiff);
+		uint64_t index = writeCount_ > delayDiff ? writeCount_ - delayDiff : 0;
 		Info &info = ctrl.second[index];
 
 		if (info.updated) {
@@ -287,7 +307,7 @@ void DelayedControls::applyControls(uint32_t sequence)
 		}
 	}
 
-	while (writeCount_ < sequence + 1) {
+	while (writeCount_ < fullSequence + 1) {
 		writeCount_++;
 		LOG(RPiDelayedControls, Debug)
 			<< "Pushing noop with for index " << writeCount_

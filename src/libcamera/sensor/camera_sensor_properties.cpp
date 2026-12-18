@@ -350,6 +350,11 @@ const CameraSensorProperties *CameraSensorProperties::get(const std::string &sen
 				.hblankDelay = 3
 			},
 		} },
+		{ "imx563", {
+			.unitCellSize = { 1400, 1400 },
+			.testPatternModes = {},
+			.sensorDelays = { },
+		} },
 		{ "imx662", {
 			.unitCellSize = { 2900, 2900 },
 			.testPatternModes = {},

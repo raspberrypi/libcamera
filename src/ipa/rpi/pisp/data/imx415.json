@@ -5,7 +5,7 @@
         {
             "rpi.black_level":
             {
-                "black_level": 3840
+                "black_level": 3200
             }
         },
         {
